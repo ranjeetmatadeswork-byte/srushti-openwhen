@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Open When — For Srushti</title>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600;0,700;1,600&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html, body {
+            min-height: 100%;
+            background: #0e0b08;
+            font-family: 'Cormorant Garamond', serif;
+            color: #e8dcc8;
+            overflow-x: hidden;
+        }
+
+        /* ── Candle flicker background ── */
+        body::before {
+            content: '';
+            position: fixed; inset: 0; z-index: 0;
+            background:
+                radial-gradient(ellipse at 50% 0%, rgba(180,100,20,0.12) 0%, transparent 60%),
+                radial-gradient(ellipse at 50% 100%, rgba(100,40,10,0.08) 0%, transparent 50%);
+            animation: flicker 4s ease-in-out infinite;
+            pointer-events: none;
+        }
+        @keyframes flicker {
+            0%,100%{ opacity: 1; }
+            25%{ opacity: 0.85; }
+            50%{ opacity: 0.95; }
+            75%{ opacity: 0.88; }
+        }
+
+        /* ── Page wrapper ── */
+        .page { position: relative; z-index: 1; padding: clamp(2rem, 6vw, 4rem) clamp(1.2rem, 5vw, 3rem); max-width: 680px; margin: 0 auto; }
+
+        /* ── Header ── */
+        .header { text-align: center; margin-bottom: 3rem; }
+        .header-candle { font-size: 2.5rem; margin-bottom: 0.8rem; display: block; animation: candleFloat 3s ease-in-out infinite; }
+        @keyframes candleFloat { 0%,100%{transform:translateY(0) rotate(-1deg)} 50%{transform:translateY(-6px) rotate(1deg)} }
+        .header-for {
+            font-size: clamp(0.65rem, 2vw, 0.75rem);
+            letter-spacing: 0.3em; text-transform: uppercase;
+            color: rgba(232,220,200,0.35); margin-bottom: 0.4rem;
+        }
+        .header-title {
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(3rem, 10vw, 4.5rem);
+            color: #c9964a;
+            line-height: 1;
+            text-shadow: 0 0 30px rgba(201,150,74,0.3);
+        }
+        .header-sub {
+            font-style: italic; font-size: clamp(1rem, 2.5vw, 1rem);
+            color: rgba(232,220,200,0.4); margin-top: 0.8rem;
+            font-weight: 300; line-height: 1.6;
+        }
+        .header-divider {
+            display: flex; align-items: center; gap: 12px;
+            margin: 1.4rem 0 0;
+        }
+        .header-divider-line { flex: 1; height: 1px; background: rgba(201,150,74,0.2); }
+        .header-divider-icon { color: rgba(201,150,74,0.4); font-size: 0.6rem; }
+
+        /* ── Envelope grid ── */
+        .env-grid {
+            display: flex; flex-direction: column; gap: 1.2rem;
+        }
+
+        /* ── Envelope wrapper ── */
+        .env-wrap {
+            position: relative;
+            opacity: 0; transform: translateY(12px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+        .env-wrap.show { opacity: 1; transform: translateY(0); }
+
+        /* ── Envelope card ── */
+        .envelope {
+            background: #1a1108;
+            border: 1px solid rgba(201,150,74,0.18);
+            border-radius: 4px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+        }
+        .envelope:hover {
+            border-color: rgba(201,150,74,0.4);
+            box-shadow: 0 6px 30px rgba(0,0,0,0.5), 0 0 20px rgba(201,150,74,0.06);
+        }
+        .envelope.opened { cursor: default; border-color: rgba(201,150,74,0.12); }
+
+        /* Envelope top flap area */
+        .env-flap {
+            background: #150f07;
+            padding: 16px 18px;
+            display: flex; align-items: center; gap: 14px;
+            border-bottom: 1px solid rgba(201,150,74,0.1);
+            position: relative;
+        }
+
+        /* Wax seal */
+        .wax-seal {
+            width: 48px; height: 48px; border-radius: 50%;
+            flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.3rem;
+            position: relative;
+            transition: transform 0.3s ease;
+        }
+        .envelope:not(.opened):hover .wax-seal { transform: scale(1.06); }
+        .wax-seal::before {
+            content: '';
+            position: absolute; inset: 0; border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, var(--seal-light), var(--seal-dark) 70%);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08);
+        }
+        .wax-seal-inner { position: relative; z-index: 1; font-size: 1.2rem; }
+        .wax-seal.broken::after {
+            content: '';
+            position: absolute; inset: -2px; border-radius: 50%;
+            border: 1px dashed rgba(255,255,255,0.12);
+            animation: sealBreak 0.4s ease forwards;
+        }
+        @keyframes sealBreak { from{transform:scale(1);opacity:1} to{transform:scale(1.3);opacity:0} }
+
+        /* Envelope label */
+        .env-label { flex: 1; }
+        .env-occasion {
+            font-size: clamp(0.6rem, 1.8vw, 0.68rem);
+            letter-spacing: 0.2em; text-transform: uppercase;
+            color: rgba(201,150,74,0.5); margin-bottom: 3px; font-weight: 400;
+        }
+        .env-title {
+            font-family: 'IM Fell English', serif;
+            font-size: clamp(1rem, 3.5vw, 1.2rem);
+            color: #e8dcc8; line-height: 1.2;
+        }
+        .env-hint {
+            font-style: italic;
+            font-size: clamp(0.72rem, 2vw, 0.8rem);
+            color: rgba(232,220,200,0.28); margin-top: 3px;
+        }
+
+        /* Open/close indicator */
+        .env-cta {
+            font-size: 0.65rem; letter-spacing: 0.12em;
+            text-transform: uppercase; color: rgba(201,150,74,0.4);
+            flex-shrink: 0; font-weight: 500;
+            transition: color 0.2s;
+        }
+        .envelope:not(.opened):hover .env-cta { color: rgba(201,150,74,0.8); }
+        .envelope.opened .env-cta { color: rgba(201,150,74,0.2); }
+
+        /* ── Letter content ── */
+        .letter {
+            max-height: 0; overflow: hidden;
+            transition: max-height 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .letter.open { max-height: 1000px; }
+
+        .letter-inner {
+            padding: clamp(1.2rem, 4vw, 2rem) clamp(1.2rem, 4vw, 2rem);
+            border-top: 1px solid rgba(201,150,74,0.08);
+            position: relative;
+        }
+
+        /* Paper texture line */
+        .letter-inner::before {
+            content: '';
+            position: absolute; left: clamp(1.2rem, 4vw, 2rem); top: 0; bottom: 0;
+            width: 1px; background: rgba(201,150,74,0.06);
+        }
+
+        .letter-date {
+            font-size: 0.68rem; letter-spacing: 0.14em;
+            text-transform: uppercase; color: rgba(201,150,74,0.35);
+            margin-bottom: 1rem; font-weight: 400;
+        }
+
+        .letter-salutation {
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(1.6rem, 5vw, 2.2rem);
+            color: #c9964a; margin-bottom: 1rem; line-height: 1;
+        }
+
+        .letter-body {
+            font-size: clamp(0.95rem, 2.8vw, 1.08rem);
+            line-height: 1.9; color: rgba(232,220,200,0.75);
+            font-weight: 300; font-style: italic;
+        }
+        .letter-body p { margin-bottom: 1rem; }
+        .letter-body p:last-of-type { margin-bottom: 0; }
+        .letter-body strong { color: #e8dcc8; font-style: normal; font-weight: 600; }
+        .letter-body em { color: #c9964a; font-style: italic; }
+
+        .letter-sign {
+            margin-top: 1.6rem;
+            display: flex; flex-direction: column; align-items: flex-end; gap: 2px;
+        }
+        .letter-sign-always {
+            font-size: 0.68rem; letter-spacing: 0.14em;
+            text-transform: uppercase; color: rgba(201,150,74,0.35);
+        }
+        .letter-sign-name {
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(1.8rem, 6vw, 2.6rem);
+            color: #c9964a; line-height: 1;
+        }
+
+        /* ── Footer ── */
+        .footer {
+            text-align: center; padding: 3rem 1rem 4rem;
+        }
+        .footer-line { height: 1px; background: rgba(201,150,74,0.1); margin-bottom: 2rem; }
+        .footer-sig {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2rem; color: rgba(201,150,74,0.4);
+            display: block; margin-bottom: 0.4rem;
+        }
+        .footer-sub {
+            font-size: 0.65rem; letter-spacing: 0.16em;
+            text-transform: uppercase; color: rgba(232,220,200,0.15);
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+
+    <!-- Header -->
+    <div class="header">
+        <span class="header-candle">🕯️</span>
+        <div class="header-for">for srushti — from ranjeet</div>
+        <div class="header-title">Open When...</div>
+        <div class="header-sub">
+            There are days words feel far away.<br>
+            These were written for exactly those days.<br>
+            Open whichever one you need right now.
+        </div>
+        <div class="header-divider">
+            <div class="header-divider-line"></div>
+            <div class="header-divider-icon">✦</div>
+            <div class="header-divider-line"></div>
+        </div>
+    </div>
+
+    <!-- Envelopes -->
+    <div class="env-grid">
+
+        <!-- 1. Feeling not good enough -->
+        <div class="env-wrap">
+            <div class="envelope" onclick="openEnvelope(this)">
+                <div class="env-flap">
+                    <div class="wax-seal" style="--seal-light:#8b1a1a;--seal-dark:#4a0d0d;">
+                        <div class="wax-seal-inner">🌹</div>
+                    </div>
+                    <div class="env-label">
+                        <div class="env-occasion">Open When</div>
+                        <div class="env-title">you feel like you're not enough</div>
+                        <div class="env-hint">for the days you forget how rare you are</div>
+                    </div>
+                    <div class="env-cta">Open ↓</div>
+                </div>
+                <div class="letter">
+                    <div class="letter-inner">
+                        <div class="letter-date">whenever you need this</div>
+                        <div class="letter-salutation">My Srushti,</div>
+                        <div class="letter-body">
+                            <p>I need you to stop whatever thought you're having right now. Just stop. Because I know what it's saying and it is <strong>wrong.</strong></p>
+                            <p>I have looked at you — really looked — and I have never once found a single thing that was not worth loving. Not once. I've tried, actually. Because it seemed impossible that someone could be this good. And I was right. It is impossible. <em>You</em> are the impossible thing.</p>
+                            <p>You are not too much. You are not too little. You are not hard to love. You are the easiest thing in the world to love. The problem is I don't think you've ever been shown that properly — until now. And I plan to spend a very long time fixing that.</p>
+                            <p><strong>You are enough. You have always been enough. You were enough before you even knew my name.</strong></p>
+                            <p>Now close this, take a breath, and remember that somewhere there is a boy who thinks about you every single day and cannot find one thing wrong with you. Not one. He looked very hard.</p>
+                        </div>
+                        <div class="letter-sign">
+                            <div class="letter-sign-always">always yours,</div>
+                            <div class="letter-sign-name">Ranjeet</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Missing you badly -->
+        <div class="env-wrap">
+            <div class="envelope" onclick="openEnvelope(this)">
+                <div class="env-flap">
+                    <div class="wax-seal" style="--seal-light:#b86e2a;--seal-dark:#6b3a0f;">
+                        <div class="wax-seal-inner">🕯️</div>
+                    </div>
+                    <div class="env-label">
+                        <div class="env-occasion">Open When</div>
+                        <div class="env-title">you miss me badly</div>
+                        <div class="env-hint">for when the distance feels too long</div>
+                    </div>
+                    <div class="env-cta">Open ↓</div>
+                </div>
+                <div class="letter">
+                    <div class="letter-inner">
+                        <div class="letter-date">from right here</div>
+                        <div class="letter-salutation">My love,</div>
+                        <div class="letter-body">
+                            <p>I miss you too. I want you to know that first. Whatever distance is between us right now — I am on the other side of it, missing you just as much. Probably more.</p>
+                            <p>Here is something I want you to hold onto: <em>every single time we have been apart, we have always found our way back to the same room.</em> Every single time. That is not a coincidence. That is just us.</p>
+                            <p>When you miss me, do this — put on a song we both love. Close your eyes. I promise I am somewhere thinking about you at that exact moment. I don't know how, but I always am.</p>
+                            <p><strong>Missing someone this much only means one thing — what we have is real. And real things don't disappear just because there's space between them.</strong></p>
+                            <p>I'll see you soon. And when I do, I'm not letting go for a while.</p>
+                        </div>
+                        <div class="letter-sign">
+                            <div class="letter-sign-always">counting the minutes,</div>
+                            <div class="letter-sign-name">Ranjeet</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Angry at me -->
+        <div class="env-wrap">
+            <div class="envelope" onclick="openEnvelope(this)">
+                <div class="env-flap">
+                    <div class="wax-seal" style="--seal-light:#5a3a8a;--seal-dark:#2d1a55;">
+                        <div class="wax-seal-inner">🌙</div>
+                    </div>
+                    <div class="env-label">
+                        <div class="env-occasion">Open When</div>
+                        <div class="env-title">you are angry at me</div>
+                        <div class="env-hint">read this even if you don't want to</div>
+                    </div>
+                    <div class="env-cta">Open ↓</div>
+                </div>
+                <div class="letter">
+                    <div class="letter-inner">
+                        <div class="letter-date">especially for this day</div>
+                        <div class="letter-salutation">Srushti,</div>
+                        <div class="letter-body">
+                            <p>Okay. You're angry. That's fair. I probably deserve it.</p>
+                            <p>I'm not going to make excuses here. I just want to say — <strong>your feelings are completely valid.</strong> All of them. Even the ones that are directed at me right now. Especially those.</p>
+                            <p>I am not perfect. I will get things wrong sometimes. I will say something stupid, or not say enough, or not show up the way you needed. And when that happens I want you to be angry. Not because I like it — but because it means you care. And you caring is everything to me.</p>
+                            <p><em>But I also want you to know this:</em> no argument, no silence, no bad day will ever change the way I feel about you. Not even a little bit. You could be furious at me right now and I would still think you are the best thing in my life.</p>
+                            <p><strong>When you're ready to talk — I'm here. I'm always here. That part never changes.Also please dont be quiet, i want you talk and so we can solve everything!!!!</strong></p>
+                        </div>
+                        <div class="letter-sign">
+                            <div class="letter-sign-always">still yours, even now,</div>
+                            <div class="letter-sign-name">Ranjeet</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Had a bad day -->
+        <div class="env-wrap">
+            <div class="envelope" onclick="openEnvelope(this)">
+                <div class="env-flap">
+                    <div class="wax-seal" style="--seal-light:#2a6b3a;--seal-dark:#143d1f;">
+                        <div class="wax-seal-inner">🌿</div>
+                    </div>
+                    <div class="env-label">
+                        <div class="env-occasion">Open When</div>
+                        <div class="env-title">you've had a really bad day</div>
+                        <div class="env-hint">the world was heavy today and that's okay</div>
+                    </div>
+                    <div class="env-cta">Open ↓</div>
+                </div>
+                <div class="letter">
+                    <div class="letter-inner">
+                        <div class="letter-date">for the hard days</div>
+                        <div class="letter-salutation">My girl,</div>
+                        <div class="letter-body">
+                            <p>Put everything down. Just for a moment. The day is over. It cannot hurt you anymore.</p>
+                            <p>I know you carry things quietly. I know you smile and say you're fine when you're not. I know because I pay attention to you — more than you probably realise. And I want you to know that <em>you don't have to be okay all the time.</em> Not with me. Never with me.</p>
+                            <p>Bad days are not signs that things are falling apart. They are just days. And this one ends tonight. Tomorrow will be different — and even if it isn't, I will be in it with you.</p>
+                            <p><strong>You have gotten through every hard day so far. Every single one. Your record is perfect.</strong></p>
+                            <p>Now — if you want to talk, call me. If you just want to exist quietly, that's okay too. But know that right now, wherever I am, I am thinking about you and wishing I could make today easier.</p>
+                            <p><em>You are so much stronger than any day that has ever tried to break you.</em></p>
+                        </div>
+                        <div class="letter-sign">
+                            <div class="letter-sign-always">in your corner, always,</div>
+                            <div class="letter-sign-name">Ranjeet</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. Overwhelmed / anxious -->
+        <div class="env-wrap">
+            <div class="envelope" onclick="openEnvelope(this)">
+                <div class="env-flap">
+                    <div class="wax-seal" style="--seal-light:#3a5a8a;--seal-dark:#1a2d55;">
+                        <div class="wax-seal-inner">🌊</div>
+                    </div>
+                    <div class="env-label">
+                        <div class="env-occasion">Open When</div>
+                        <div class="env-title">everything feels too much</div>
+                        <div class="env-hint">when the world is loud and your head is louder</div>
+                    </div>
+                    <div class="env-cta">Open ↓</div>
+                </div>
+                <div class="letter">
+                    <div class="letter-inner">
+                        <div class="letter-date">breathe first. then read.</div>
+                        <div class="letter-salutation">Hey, it's me.</div>
+                        <div class="letter-body">
+                            <p>Breathe. In. Out. Do it once before you keep reading. I mean it.</p>
+                            <p>I know what this feels like — when everything piles up at once and your brain won't stop and you can't figure out where to start. I know you feel this sometimes. And I want you to hear me right now:</p>
+                            <p><strong>You do not have to solve everything today.</strong> Not today. Not right now. Some things can wait. You cannot.</p>
+                            <p>The maths, the syllabus, the things people expect from you — <em>none of it matters more than you do.</em> Not one single thing on that list is worth you sitting alone feeling like you're drowning.</p>
+                            <p>You are the most capable person I know. But capability doesn't mean you have to carry everything alone. You have me. Put some of it down. Let me hold some of it with you.</p>
+                            <p><strong>One thing at a time. One hour at a time. Starting with this one — which is just you, breathing, knowing someone loves you very much.</strong></p>
+                        </div>
+                        <div class="letter-sign">
+                            <div class="letter-sign-always">right here with you,</div>
+                            <div class="letter-sign-name">Ranjeet</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. Happy and wants to share -->
+        <div class="env-wrap">
+            <div class="envelope" onclick="openEnvelope(this)">
+                <div class="env-flap">
+                    <div class="wax-seal" style="--seal-light:#c9a84c;--seal-dark:#8b6914;">
+                        <div class="wax-seal-inner">✨</div>
+                    </div>
+                    <div class="env-label">
+                        <div class="env-occasion">Open When</div>
+                        <div class="env-title">you are happy and want to share it</div>
+                        <div class="env-hint">good days deserve letters too 🌹</div>
+                    </div>
+                    <div class="env-cta">Open ↓</div>
+                </div>
+                <div class="letter">
+                    <div class="letter-inner">
+                        <div class="letter-date">for the golden days</div>
+                        <div class="letter-salutation">My favourite,</div>
+                        <div class="letter-body">
+                            <p>You're happy. I can feel it from here and I love it more than you know.</p>
+                            <p>I want you to really sit in this feeling for a moment. Don't rush past it. Don't let your brain move on to the next thing yet. <em>You are happy right now. Let that be the whole thing.</em></p>
+                            <p>I love you on the hard days. But I want you to know — <strong>I love you on the good days differently.</strong> Seeing you light up, watching you laugh, knowing you are somewhere in the world having a good time — that is one of my favourite feelings. Knowing I get to be the person you share it with is one of my greatest honours.</p>
+                            <p>You deserve every good thing happening to you right now. All of it. Don't you dare feel guilty about being happy. Just be it. Fully. Loudly. Without apology.</p>
+                            <p><em>And then call me so I can hear your voice when it sounds like this. I never get tired of it.</em></p>
+                        </div>
+                        <div class="letter-sign">
+                            <div class="letter-sign-always">smiling because of you,</div>
+                            <div class="letter-sign-name">Ranjeet</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7. Can't sleep -->
+        <div class="env-wrap">
+            <div class="envelope" onclick="openEnvelope(this)">
+                <div class="env-flap">
+                    <div class="wax-seal" style="--seal-light:#1a1a3a;--seal-dark:#0d0d20;">
+                        <div class="wax-seal-inner">🌌</div>
+                    </div>
+                    <div class="env-label">
+                        <div class="env-occasion">Open When</div>
+                        <div class="env-title">you can't sleep at 2am</div>
+                        <div class="env-hint">for the quiet hours when thoughts get loud</div>
+                    </div>
+                    <div class="env-cta">Open ↓</div>
+                </div>
+                <div class="letter">
+                    <div class="letter-inner">
+                        <div class="letter-date">2am · wherever you are</div>
+                        <div class="letter-salutation">Hi, you.</div>
+                        <div class="letter-body">
+                            <p>It's late. Your brain won't stop. You're lying there staring at nothing and thinking about everything — I know. I've been there too. More nights than I can count, I was up thinking about you.</p>
+                            <p>Here's what I want you to do right now: put your phone face down. Pull your blanket up. And think about <em>one good thing that happened today.</em> Just one. Even if the day was terrible — there was one. Find it.</p>
+                            <p>And if you can't find one — think about September 5th. You picked up a pen and drew on my hand and had absolutely no idea what that moment did to me. <strong>That's always my one good thing when I can't sleep.</strong></p>
+                            <p>You are so loved, Srushti. Even at 2am. Especially at 2am — because that's when I do my best thinking about you.</p>
+                            <p><em>Close your eyes. I'm somewhere thinking of you. You're not alone in this night.</em></p>
+                        </div>
+                        <div class="letter-sign">
+                            <div class="letter-sign-always">awake too, probably,</div>
+                            <div class="letter-sign-name">Ranjeet</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 8. Need reassurance -->
+        <div class="env-wrap">
+            <div class="envelope" onclick="openEnvelope(this)">
+                <div class="env-flap">
+                    <div class="wax-seal" style="--seal-light:#b84a6e;--seal-dark:#6b1a35;">
+                        <div class="wax-seal-inner">🌸</div>
+                    </div>
+                    <div class="env-label">
+                        <div class="env-occasion">Open When</div>
+                        <div class="env-title">you need reassurance</div>
+                        <div class="env-hint">for when your heart needs to hear it again</div>
+                    </div>
+                    <div class="env-cta">Open ↓</div>
+                </div>
+                <div class="letter">
+                    <div class="letter-inner">
+                        <div class="letter-date">as many times as you need</div>
+                        <div class="letter-salutation">My Srushti,</div>
+                        <div class="letter-body">
+                            <p>Whatever you are doubting right now — us, yourself, whether any of this is real — I need you to stop and read this slowly.</p>
+                            <p><strong>I chose you.</strong> Not because I had to. Not because it was convenient. Because out of every person in every room I have ever walked into, you are the one my eyes find first. That does not happen by accident.</p>
+                            <p>I am not going anywhere. I know people say that and it feels like just words. So let me be specific — <em>I am not going anywhere on the easy days, and I am especially not going anywhere on the hard ones.</em> That is the whole point of me.</p>
+                            <p>You are not too much. You are not hard to love. You are not asking for too much by wanting to feel safe. <strong>Feeling safe with someone is not a burden — it is the whole thing. And you give me that every single day without even trying.</strong></p>
+                            <p>So here it is, plain and simple, no poetry, just truth — I love you. I am here. Nothing about that is going to change. You can read this sentence as many times as you need until it settles.</p>
+                            <p><em>We are okay. You are okay. I've got you.</em></p>
+                        </div>
+                        <div class="letter-sign">
+                            <div class="letter-sign-always">certain about you, always,</div>
+                            <div class="letter-sign-name">Ranjeet</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <div class="footer-line"></div>
+        <span class="footer-sig">yours, Ranjeet</span>
+        <div class="footer-sub">written for every version of you · every kind of day</div>
+    </div>
+
+</div>
+
+<script>
+    // ── Dust particles ────────────────────────────────────────
+    const dustCanvas = document.createElement('canvas');
+    dustCanvas.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0.5';
+    document.body.prepend(dustCanvas);
+    const dustCtx = dustCanvas.getContext('2d');
+
+    let particles = [];
+    function resizeDust() {
+        dustCanvas.width = window.innerWidth;
+        dustCanvas.height = window.innerHeight;
+    }
+    resizeDust();
+    window.addEventListener('resize', resizeDust);
+
+    for (let i = 0; i < 55; i++) {
+        particles.push({
+            x: Math.random() * window.innerWidth,
+            y: Math.random() * window.innerHeight,
+            r: 0.4 + Math.random() * 1.2,
+            speedX: (Math.random() - 0.5) * 0.18,
+            speedY: -0.1 - Math.random() * 0.25,
+            opacity: 0.1 + Math.random() * 0.4,
+            flicker: Math.random() * Math.PI * 2,
+        });
+    }
+
+    function animDust() {
+        dustCtx.clearRect(0, 0, dustCanvas.width, dustCanvas.height);
+        particles.forEach(p => {
+            p.x += p.speedX;
+            p.y += p.speedY;
+            p.flicker += 0.02;
+            if (p.y < -5) { p.y = dustCanvas.height + 5; p.x = Math.random() * dustCanvas.width; }
+            if (p.x < -5) p.x = dustCanvas.width + 5;
+            if (p.x > dustCanvas.width + 5) p.x = -5;
+            const op = p.opacity * (0.7 + 0.3 * Math.sin(p.flicker));
+            dustCtx.beginPath();
+            dustCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            dustCtx.fillStyle = `rgba(201,150,74,${op})`;
+            dustCtx.fill();
+        });
+        requestAnimationFrame(animDust);
+    }
+    animDust();
+
+    // ── Ambient sound ─────────────────────────────────────────
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx, soundOn = false, gainNode, noiseSource, filterNode;
+
+    // Sound toggle button
+    const soundBtn = document.createElement('button');
+    soundBtn.innerHTML = '🔇 Ambience';
+    soundBtn.style.cssText = `
+        position: fixed; bottom: 20px; right: 20px; z-index: 100;
+        background: rgba(20,12,5,0.85); border: 1px solid rgba(201,150,74,0.25);
+        color: rgba(201,150,74,0.7); border-radius: 30px;
+        padding: 8px 16px; font-size: 0.7rem; letter-spacing: 0.12em;
+        font-family: 'Cormorant Garamond', serif; cursor: pointer;
+        backdrop-filter: blur(8px);
+        transition: border-color 0.2s, color 0.2s;
+    `;
+    document.body.appendChild(soundBtn);
+
+    function buildAmbience() {
+        audioCtx = new AudioCtx();
+        gainNode = audioCtx.createGain();
+        gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+        gainNode.gain.linearRampToValueAtTime(0.06, audioCtx.currentTime + 1.5);
+
+        // Brown noise buffer
+        const bufferSize = audioCtx.sampleRate * 4;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        let lastOut = 0;
+        for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            data[i] = (lastOut + (0.02 * white)) / 1.02;
+            lastOut = data[i];
+            data[i] *= 3.5;
+        }
+
+        noiseSource = audioCtx.createBufferSource();
+        noiseSource.buffer = buffer;
+        noiseSource.loop = true;
+
+        // Warm low-pass filter — fireplace feel
+        filterNode = audioCtx.createBiquadFilter();
+        filterNode.type = 'lowpass';
+        filterNode.frequency.value = 400;
+        filterNode.Q.value = 0.5;
+
+        // Subtle crackle — second layer
+        const crackleGain = audioCtx.createGain();
+        crackleGain.gain.value = 0.015;
+        const crackBuf = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate);
+        const cd = crackBuf.getChannelData(0);
+        for (let i = 0; i < cd.length; i++) {
+            cd[i] = Math.random() < 0.002 ? (Math.random() - 0.5) * 0.8 : 0;
+        }
+        const crackSrc = audioCtx.createBufferSource();
+        crackSrc.buffer = crackBuf;
+        crackSrc.loop = true;
+        crackSrc.connect(crackleGain);
+        crackleGain.connect(gainNode);
+        crackSrc.start();
+
+        noiseSource.connect(filterNode);
+        filterNode.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        noiseSource.start();
+    }
+
+    soundBtn.addEventListener('click', () => {
+        if (!soundOn) {
+            if (!audioCtx) buildAmbience();
+            else { audioCtx.resume(); gainNode.gain.linearRampToValueAtTime(0.06, audioCtx.currentTime + 1); }
+            soundOn = true;
+            soundBtn.innerHTML = '🕯️ Ambience';
+            soundBtn.style.color = 'rgba(201,150,74,1)';
+            soundBtn.style.borderColor = 'rgba(201,150,74,0.5)';
+        } else {
+            gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.8);
+            soundOn = false;
+            soundBtn.innerHTML = '🔇 Ambience';
+            soundBtn.style.color = 'rgba(201,150,74,0.5)';
+            soundBtn.style.borderColor = 'rgba(201,150,74,0.2)';
+        }
+    });
+
+    // ── Scroll reveal ─────────────────────────────────────────
+    const wraps = document.querySelectorAll('.env-wrap');
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+            if (e.isIntersecting) {
+                e.target.classList.add('show');
+                observer.unobserve(e.target);
+            }
+        });
+    }, { threshold: 0.1 });
+    wraps.forEach((w, i) => {
+        w.style.transitionDelay = (i * 0.08) + 's';
+        observer.observe(w);
+    });
+
+    // ── Open envelope ─────────────────────────────────────────
+    function openEnvelope(el) {
+        if (el.classList.contains('opened')) {
+            el.classList.remove('opened');
+            el.querySelector('.letter').classList.remove('open');
+            el.querySelector('.env-cta').textContent = 'Open ↓';
+            el.querySelector('.wax-seal').classList.remove('broken');
+            return;
+        }
+
+        el.classList.add('opened');
+        el.querySelector('.letter').classList.add('open');
+        el.querySelector('.env-cta').textContent = 'Close ↑';
+        el.querySelector('.wax-seal').classList.add('broken');
+
+        setTimeout(() => {
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 100);
+    }
+</script>
+</body>
+</html>
